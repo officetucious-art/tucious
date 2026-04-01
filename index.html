@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlowForge | Work Management Board</title>
+    <meta
+      name="description"
+      content="A Trello-style work management website for planning, tracking, and moving company tasks."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <div class="brand-mark">FF</div>
+          <div>
+            <p class="eyebrow">Company workspace</p>
+            <h1>FlowForge</h1>
+          </div>
+        </div>
+
+        <nav class="topbar-nav" aria-label="Primary">
+          <a href="#overview">Overview</a>
+          <a href="#workspace">Workspace</a>
+          <a href="#board">Board</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button id="seed-button" class="button button-ghost" type="button">
+            Reload sample board
+          </button>
+          <button id="export-button" class="button button-primary" type="button">
+            Export board JSON
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section id="overview" class="hero-panel">
+          <div class="hero-copy">
+            <p class="eyebrow">Work management system</p>
+            <h2>Give your team a Trello-style board with a sharper executive view.</h2>
+            <p class="hero-text">
+              Plan projects, assign owners, track blockers, and move work from
+              backlog to done in one focused company dashboard.
+            </p>
+
+            <div class="hero-actions">
+              <a class="button button-primary" href="#composer">Create a task</a>
+              <a class="button button-ghost" href="#board">Open the board</a>
+            </div>
+          </div>
+
+          <div class="hero-summary-card">
+            <div class="summary-head">
+              <p class="eyebrow">Portfolio snapshot</p>
+              <span id="completion-pill" class="pill">0% shipped</span>
+            </div>
+
+            <div class="summary-grid">
+              <article class="metric-card">
+                <p>Total tasks</p>
+                <strong id="metric-total">0</strong>
+              </article>
+              <article class="metric-card">
+                <p>In progress</p>
+                <strong id="metric-active">0</strong>
+              </article>
+              <article class="metric-card">
+                <p>Blocked</p>
+                <strong id="metric-blocked">0</strong>
+              </article>
+              <article class="metric-card">
+                <p>Completed</p>
+                <strong id="metric-done">0</strong>
+              </article>
+            </div>
+
+            <div class="project-note">
+              <p class="note-label">This week</p>
+              <p id="hero-note">
+                Keep launches visible, unblock review queues, and keep owners
+                accountable across the company.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="workspace" class="workspace-grid">
+          <aside class="stack-column">
+            <section id="composer" class="panel panel-strong">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Task composer</p>
+                  <h3>Create new work</h3>
+                </div>
+                <span class="panel-chip">Instantly saved</span>
+              </div>
+
+              <form id="task-form" class="task-form">
+                <label class="field">
+                  <span>Task title</span>
+                  <input
+                    id="task-title"
+                    name="task-title"
+                    type="text"
+                    maxlength="90"
+                    placeholder="Launch customer onboarding redesign"
+                    required
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Description</span>
+                  <textarea
+                    id="task-description"
+                    name="task-description"
+                    rows="4"
+                    maxlength="240"
+                    placeholder="Add enough detail for the team to understand what success looks like."
+                  ></textarea>
+                </label>
+
+                <div class="form-row">
+                  <label class="field">
+                    <span>Assignee</span>
+                    <input
+                      id="task-assignee"
+                      name="task-assignee"
+                      type="text"
+                      maxlength="40"
+                      placeholder="Priya"
+                    />
+                  </label>
+
+                  <label class="field">
+                    <span>Due date</span>
+                    <input id="task-date" name="task-date" type="date" />
+                  </label>
+                </div>
+
+                <div class="form-row">
+                  <label class="field">
+                    <span>Priority</span>
+                    <select id="task-priority" name="task-priority">
+                      <option value="High">High</option>
+                      <option value="Medium" selected>Medium</option>
+                      <option value="Low">Low</option>
+                    </select>
+                  </label>
+
+                  <label class="field">
+                    <span>Status</span>
+                    <select id="task-status" name="task-status">
+                      <option value="backlog">Backlog</option>
+                      <option value="progress">In progress</option>
+                      <option value="review">Review</option>
+                      <option value="done">Done</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label class="field">
+                  <span>Team or label</span>
+                  <input
+                    id="task-tag"
+                    name="task-tag"
+                    type="text"
+                    maxlength="30"
+                    placeholder="Design"
+                  />
+                </label>
+
+                <div class="form-actions">
+                  <button type="submit" class="button button-primary">
+                    Add task
+                  </button>
+                  <button id="clear-form-button" type="button" class="button button-ghost">
+                    Clear form
+                  </button>
+                </div>
+              </form>
+
+              <p id="form-status" class="status" aria-live="polite"></p>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Team pulse</p>
+                  <h3>Owner workload</h3>
+                </div>
+              </div>
+
+              <div id="workload-list" class="workload-list"></div>
+            </section>
+          </aside>
+
+          <section class="stack-column stack-wide">
+            <section class="panel filters-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Filters</p>
+                  <h3>Keep the board focused</h3>
+                </div>
+              </div>
+
+              <div class="filters-grid">
+                <label class="field">
+                  <span>Search</span>
+                  <input
+                    id="search-input"
+                    type="search"
+                    placeholder="Search title, owner, label, or details"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Priority</span>
+                  <select id="priority-filter">
+                    <option value="all">All priorities</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Assignee</span>
+                  <select id="assignee-filter">
+                    <option value="all">All owners</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="filter-actions">
+                <p id="board-summary" class="summary-copy"></p>
+                <button id="clear-filters-button" type="button" class="button button-ghost">
+                  Clear filters
+                </button>
+              </div>
+            </section>
+
+            <section id="board" class="board-section">
+              <div class="board-heading">
+                <div>
+                  <p class="eyebrow">Execution board</p>
+                  <h3>Move cards as work advances</h3>
+                </div>
+                <div class="board-legend">
+                  <span><i class="dot dot-high"></i>High priority</span>
+                  <span><i class="dot dot-medium"></i>Medium priority</span>
+                  <span><i class="dot dot-low"></i>Low priority</span>
+                </div>
+              </div>
+
+              <div id="board-columns" class="board-columns" aria-live="polite"></div>
+            </section>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <template id="column-template">
+      <section class="board-column">
+        <div class="column-head">
+          <div>
+            <p class="column-kicker"></p>
+            <h4 class="column-title"></h4>
+          </div>
+          <span class="column-count"></span>
+        </div>
+        <p class="column-description"></p>
+        <div class="card-list"></div>
+      </section>
+    </template>
+
+    <template id="task-card-template">
+      <article class="task-card" draggable="true">
+        <div class="task-card-top">
+          <div class="task-tags">
+            <span class="priority-chip"></span>
+            <span class="tag-chip"></span>
+          </div>
+          <button class="icon-button delete-button" type="button" aria-label="Delete task">
+            &times;
+          </button>
+        </div>
+
+        <div class="task-card-copy">
+          <h5 class="task-title"></h5>
+          <p class="task-description"></p>
+        </div>
+
+        <dl class="task-meta">
+          <div>
+            <dt>Owner</dt>
+            <dd class="task-assignee"></dd>
+          </div>
+          <div>
+            <dt>Due</dt>
+            <dd class="task-date"></dd>
+          </div>
+        </dl>
+
+        <div class="task-footer">
+          <label class="mini-field">
+            <span>Status</span>
+            <select class="status-select">
+              <option value="backlog">Backlog</option>
+              <option value="progress">In progress</option>
+              <option value="review">Review</option>
+              <option value="done">Done</option>
+            </select>
+          </label>
+          <button class="button button-ghost card-action" type="button">
+            Open details
+          </button>
+        </div>
+      </article>
+    </template>
+
+    <dialog id="task-dialog" class="task-dialog">
+      <form method="dialog" class="dialog-shell">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">Task detail</p>
+            <h3 id="dialog-title"></h3>
+          </div>
+          <button class="icon-button" type="submit" aria-label="Close details">
+            &times;
+          </button>
+        </div>
+
+        <div class="dialog-grid">
+          <section class="dialog-section">
+            <p class="detail-label">Description</p>
+            <p id="dialog-description" class="detail-copy"></p>
+          </section>
+
+          <section class="dialog-section">
+            <p class="detail-label">Assignee</p>
+            <p id="dialog-assignee" class="detail-copy"></p>
+          </section>
+
+          <section class="dialog-section">
+            <p class="detail-label">Priority</p>
+            <p id="dialog-priority" class="detail-copy"></p>
+          </section>
+
+          <section class="dialog-section">
+            <p class="detail-label">Timeline</p>
+            <p id="dialog-date" class="detail-copy"></p>
+          </section>
+
+          <section class="dialog-section">
+            <p class="detail-label">Label</p>
+            <p id="dialog-tag" class="detail-copy"></p>
+          </section>
+
+          <section class="dialog-section">
+            <p class="detail-label">Status</p>
+            <p id="dialog-status" class="detail-copy"></p>
+          </section>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
